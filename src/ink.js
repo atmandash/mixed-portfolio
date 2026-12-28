@@ -1,5 +1,5 @@
 // The ink layer: one fixed WebGL2 canvas behind the whole page.
-// Two inks (blue, yellow) are printed as halftone onto paper and multiplied,
+// Two inks (blue, yellow) are printed as halftone onto rough scrapbook paper and multiplied,
 // so wherever they overlap the page turns green. The two portraits are printed
 // in the same pass, and can "develop" from halftone into the real photo.
 
@@ -17,7 +17,8 @@ uniform float uFill;              // opening screen: yellow fills whatever blue 
 uniform float uClip;              // portraits stop at this height
 uniform vec4 uRA, uRB;            // portrait rects: x, y, w, h
 uniform vec2 uFA, uFB;            // portrait: printed 0..1, developed 0..1
-uniform sampler2D uTA, uTB;
+uniform sampler2D uTA, uTB, uTS;  // portraits, scrapbook sheet
+uniform float uPage, uTile;       // how far the paper has scrolled; width of one repeat
 out vec4 o;
 
 const vec3 PAPER = vec3(.973,.976,.965);
@@ -93,11 +94,15 @@ void main(){
   // A printed figure knocks the other person's pool out of its own silhouette, so faces stay one ink.
   b=max(b,uFill*(1.-a));
   float sa=a, sb=b;
-  a=max(sa*(1.-cut(p,uRB,uFB,uTB)),ia); b=max(sb*(1.-cut(p,uRA,uFA,uTA)),ib);
+  float ca=cut(p,uRA,uFA,uTA), cb=cut(p,uRB,uFB,uTB), bare=1.-max(ca,cb); // bare: page not under a person
+  a=max(sa*(1.-cb),ia); b=max(sb*(1.-ca),ib);
   float g=noise(p*.9)*.05+noise(p*.012)*.04;       // slight uneven lay of ink
   vec3 col=PAPER;
   col*=mix(vec3(1.),BLUE+g*.6,a);
   col*=mix(vec3(1.),YEL+vec3(0.,g*.4,g),b);
+  // Tooth and fibres of the paper. Hard light around mid grey: the inks keep their colour.
+  float s=mix(.5, texture(uTS,(p+vec2(0.,uPage))/uTile).r, .25+.75*bare);
+  col=s<.5 ? col*2.*s : 1.-(1.-col)*2.*(1.-s);
   col=mix(col,KEY,max(ka,kb)*.94);
   col=mix(col,pa.rgb,pa.a);
   col=mix(col,pb.rgb,pb.a);
@@ -120,10 +125,10 @@ const load = (src) =>
     i.src = src;
   });
 
-export async function createInk(canvas, srcA, srcB) {
+export async function createInk(canvas, srcA, srcB, srcPaper) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return null;
-  const [imgA, imgB] = await Promise.all([load(srcA), load(srcB)]);
+  const [imgA, imgB, paper] = await Promise.all([load(srcA), load(srcB), load(srcPaper)]);
 
   const prog = gl.createProgram();
   gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VERT));
@@ -139,21 +144,22 @@ export async function createInk(canvas, srcA, srcB) {
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
   const u = {};
-  for (const n of ['uRes', 'uDpr', 'uT', 'uWarp', 'uFeather', 'uCell', 'uA', 'uB', 'uTrail', 'uClip', 'uFill', 'uRA', 'uRB', 'uFA', 'uFB', 'uTA', 'uTB'])
+  for (const n of ['uRes', 'uDpr', 'uT', 'uWarp', 'uFeather', 'uCell', 'uA', 'uB', 'uTrail', 'uClip', 'uFill', 'uRA', 'uRB', 'uFA', 'uFB', 'uTA', 'uTB', 'uTS', 'uPage', 'uTile'])
     u[n] = gl.getUniformLocation(prog, n);
 
-  [imgA, imgB].forEach((img, i) => {
+  [imgA, imgB, paper].forEach((img, i) => {
     gl.activeTexture(gl.TEXTURE0 + i);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, i < 2 ? gl.CLAMP_TO_EDGE : gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, i < 2 ? gl.CLAMP_TO_EDGE : gl.REPEAT);
   });
   gl.uniform1i(u.uTA, 0);
   gl.uniform1i(u.uTB, 1);
+  gl.uniform1i(u.uTS, 2);
 
   let W = 1, H = 1, dpr = 1, cap = 2;
   const resize = () => {
@@ -167,6 +173,7 @@ export async function createInk(canvas, srcA, srcB) {
   resize();
 
   return {
+    paper,
     aspectA: imgA.naturalWidth / imgA.naturalHeight,
     aspectB: imgB.naturalWidth / imgB.naturalHeight,
     resize,
@@ -182,6 +189,9 @@ export async function createInk(canvas, srcA, srcB) {
       gl.uniform2f(u.uRes, W, H);
       gl.uniform1f(u.uDpr, dpr);
       gl.uniform1f(u.uT, t);
+      const tile = 1024;
+      gl.uniform1f(u.uTile, tile);
+      gl.uniform1f(u.uPage, s.page % tile);
       gl.uniform1f(u.uWarp, s.warp);
       gl.uniform1f(u.uFeather, s.feather);
       gl.uniform1f(u.uCell, W < 700 ? 5.2 : Math.max(6, W / 215));
