@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start a project | pixel&amp;logic</title>
+<meta name="description" content="Tell pixel&amp;logic about the website or web app you need built.">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<meta property="og:site_name" content="pixel&amp;logic">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="case ask y">
+<header class="bar"><a class="back" href="../index.html#contact"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg>Back</a><a class="logo" href="../index.html"><img src="/logo.svg" alt="pixel&amp;logic home" width="2000" height="301"></a></header>
+
+<main>
+  <div class="say">
+    <h1>Start a project</h1>
+    <p class="lead">Tell us what you need. We’ll read it and get back to you.</p>
+  </div>
+
+  <div class="sheet">
+    <form id="enquiry" novalidate>
+      <div class="field " id="f-name">
+        <label for="name">Your name</label>
+        <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="e-name">
+        <p class="oops" id="e-name" hidden></p>
+      </div>
+      <div class="field " id="f-phone">
+        <label for="phone">Phone number</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="+91" required aria-describedby="e-phone">
+        <p class="oops" id="e-phone" hidden></p>
+      </div>
+      <div class="field " id="f-email">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required aria-describedby="e-email">
+        <p class="oops" id="e-email" hidden></p>
+      </div>
+      <div class="field " id="f-company">
+        <label for="company">Business or organisation <small>optional</small></label>
+        <input id="company" name="company" type="text" autocomplete="organization" maxlength="100" aria-describedby="e-company">
+        <p class="oops" id="e-company" hidden></p>
+      </div>
+      <fieldset class="field wide" id="f-need">
+        <legend>What do you need?</legend>
+        <div class="picks ">
+          <label><input type="radio" name="need" value="New website" required><span>New website</span></label>
+          <label><input type="radio" name="need" value="Web app" required><span>Web app</span></label>
+          <label><input type="radio" name="need" value="Online store" required><span>Online store</span></label>
+          <label><input type="radio" name="need" value="Redesign" required><span>Redesign</span></label>
+          <label><input type="radio" name="need" value="Fixes or new features" required><span>Fixes or new features</span></label>
+          <label><input type="radio" name="need" value="Not sure yet" required><span>Not sure yet</span></label>
+        </div>
+        <p class="oops" id="e-need" hidden></p>
+      </fieldset>
+      <div class="field wide" id="f-details">
+        <label for="details">Tell us about it</label>
+        <textarea id="details" name="details" rows="5" maxlength="1500" placeholder="What it’s for, who will use it, and anything it must do" required aria-describedby="e-details"></textarea>
+        <p class="oops" id="e-details" hidden></p>
+      </div>
+      <fieldset class="field wide" id="f-budget">
+        <legend>Budget</legend>
+        <div class="picks ">
+          <label><input type="radio" name="budget" value="Under ₹15,000" required><span>Under ₹15,000</span></label>
+          <label><input type="radio" name="budget" value="₹15,000 to ₹40,000" required><span>₹15,000 to ₹40,000</span></label>
+          <label><input type="radio" name="budget" value="₹40,000 to ₹1,00,000" required><span>₹40,000 to ₹1,00,000</span></label>
+          <label><input type="radio" name="budget" value="Over ₹1,00,000" required><span>Over ₹1,00,000</span></label>
+          <label><input type="radio" name="budget" value="Not sure yet" required><span>Not sure yet</span></label>
+        </div>
+        <p class="oops" id="e-budget" hidden></p>
+      </fieldset>
+      <fieldset class="field wide" id="f-when">
+        <legend>When do you need it?</legend>
+        <div class="picks four">
+          <label><input type="radio" name="when" value="Within 2 weeks" required><span>Within 2 weeks</span></label>
+          <label><input type="radio" name="when" value="Within a month" required><span>Within a month</span></label>
+          <label><input type="radio" name="when" value="1 to 3 months" required><span>1 to 3 months</span></label>
+          <label><input type="radio" name="when" value="No fixed date" required><span>No fixed date</span></label>
+        </div>
+        <p class="oops" id="e-when" hidden></p>
+      </fieldset>
+      <div class="field wide" id="f-link">
+        <label for="link">Current website or a site you like <small>optional</small></label>
+        <input id="link" name="link" type="text" inputmode="url" maxlength="200" placeholder="example.com" aria-describedby="e-link">
+        <p class="oops" id="e-link" hidden></p>
+      </div>
+      <fieldset class="field wide" id="f-reply">
+        <legend>How should we reply?</legend>
+        <div class="picks ">
+          <label><input type="radio" name="reply" value="Email" required><span>Email</span></label>
+          <label><input type="radio" name="reply" value="Phone call" required><span>Phone call</span></label>
+          <label><input type="radio" name="reply" value="WhatsApp" required><span>WhatsApp</span></label>
+        </div>
+        <p class="oops" id="e-reply" hidden></p>
+      </fieldset>
+
+      <div class="trap" aria-hidden="true"><label>Leave this empty<input type="text" name="website2" tabindex="-1" autocomplete="off"></label></div>
+      <div class="send wide">
+        <button type="submit"><span>Send enquiry</span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
+        <p>We only use these details to reply to you.</p>
+      </div>
+      <p class="oops wide" id="failed" role="alert" hidden></p>
+      <noscript><p class="wide">This form needs JavaScript. You can write to <a href="mailto:astrovoyage388@gmail.com">astrovoyage388@gmail.com</a> or <a href="mailto:suyash1527@gmail.com">suyash1527@gmail.com</a> instead.</p></noscript>
+    </form>
+
+    <div id="done" tabindex="-1" hidden>
+      <h2></h2>
+      <p class="lead"></p>
+      <p class="links"><button type="button" id="copy">Copy my enquiry</button><a href="../index.html">Back to the site</a></p>
+      <p class="tech" id="copied" role="status"></p>
+    </div>
+  </div>
+</main>
+<script type="module" src="/src/start.js"></script>
+</body>
+</html>

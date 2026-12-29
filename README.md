@@ -6,6 +6,7 @@
 
 - `index.html`: all the words and links
 - `projects/<name>/index.html`: one page per project, each with a back button to the board
+- `start/index.html`, `src/start.js`: the enquiry form; set `ENDPOINT` in `start.js` to receive enquiries directly
 - `src/graphics.js`: the moving scene for each project, shared by the board and the project pages
 - `src/ribbon.js`: the bending strip of projects on the main page
 - `src/style.css`: layout; also the complete still page used for reduced motion or no WebGL

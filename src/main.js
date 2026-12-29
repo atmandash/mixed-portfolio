@@ -131,7 +131,7 @@ async function start() {
 
     // Skills: the ground changes ink with each group. [blue, yellow] printed or not, ending on the green of Projects.
     const inkA = (on) => [-W * 0.02, H * 0.85, on * flood], inkB = (on) => [W * 1.02, H * 0.15, on * flood];
-    const skills = [k(V, [W * 0.2, H * 0.7, flood], [W * 1.02, H * 0.15, 0], goneA, [bx, yB - v, hB, 1, 0], 60, 40, true)];
+    const skills = [k(V, [W * 0.2, H * 0.7, flood], [-W * 0.9, H * 0.75, 0], goneA, [bx, yB - v, hB, 1, 0], 60, 40, true)];
     [[1, 0], [1, 1], [0, 1], [0, 0], [1, 0], [0, 1], [1, 1]].forEach(([a, b], i) => {
       skills.push(k(V + v * (i ? GROUP * i - 0.02 : 0.05), inkA(a), inkB(b), goneA, goneB), k(V + v * (GROUP * i + 0.28), inkA(a), inkB(b), goneA, goneB));
     });
@@ -269,9 +269,8 @@ async function start() {
   }
 
   /* ---------- Frame loop ---------- */
-  const back = location.hash === '#projects'; // returning from a project page: no opening again
+  const back = ['#projects', '#contact'].includes(location.hash); // returning from another page: no opening again
   const intro = back ? { r: 1, p: 1 } : { r: 0, p: 0 };
-  const marks = $$('.mark i');
   let slow = 0, frames = 0;
   gsap.ticker.add((time, dt) => {
     lenis.raf(time * 1000);
@@ -290,11 +289,6 @@ async function start() {
     s.page = paperAt(lenis.scroll);
     ink.draw(s, time, trail);
     strip?.draw(projectAt(lenis.scroll), lenis.velocity, gsap.utils.clamp(0, 1, (lenis.scroll - boardEnd) / H + 1), lenis.scroll > stackEnd - H && lenis.scroll < boardEnd - 1);
-
-    // The mark's two dots slide together when the inks do.
-    const gap = gsap.utils.clamp(0, 1, Math.hypot(s.ax - s.bx, s.ay - s.by) / (W * 0.6));
-    marks[0].style.transform = `translateX(${(1 - gap) * 7}px)`;
-    marks[1].style.transform = `translateX(${(gap - 1) * 7}px)`;
 
     // On a slow GPU, drop canvas resolution rather than frames.
     if (++frames > 40 && document.visibilityState === 'visible') {
@@ -338,7 +332,7 @@ async function start() {
   build();
   if (location.hash) go(location.hash, true);
   const last = strip?.panels.findIndex((p) => p.art.dataset.art === sessionStorage.getItem('project'));
-  if (back && last > 1) lenis.scrollTo(at('#projects') + stopFor(last) * STEP * innerHeight, { immediate: true, force: true });
+  if (location.hash === '#projects' && last > 1) lenis.scrollTo(at('#projects') + stopFor(last) * STEP * innerHeight, { immediate: true, force: true });
   sessionStorage.removeItem('project');
 
   const w = { v: innerWidth, h: innerHeight };
